@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Duotify Membership - Registration API
+  description: |
+    REST API for member registration and email verification flow.
+    
+    ## Authentication
+    Most endpoints require JWT authentication via Bearer token in Authorization header.
+    Exceptions: registration and login endpoints are public.
+    
+    ## Error Handling
+    All errors follow a consistent format:
+    ```json
+    {
+      "error": "Error message describing what went wrong",
+      "code": "ERROR_CODE",
+      "details": {} // Optional additional context
+    }
+    ```
+  version: 1.0.0
+  contact:
+    name: Duotify Development Team
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+  - url: https://staging-api.duotify.com/api
+    description: Staging environment
+  - url: https://api.duotify.com/api
+    description: Production environment
+
+tags:
+  - name: Authentication
+    description: User registration and login
+  - name: Verification
+    description: Email verification with codes
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user account
+      description: |
+        Creates a new user account with Taiwan national ID, name, email, and password.
+        Automatically sends a 6-digit verification code to the provided email address.
+        
+        **Requirements**:
+        - National ID must be valid Taiwan format (1 letter + 9 digits with valid checksum)
+        - Password must be 8-20 characters with at least one uppercase, one lowercase, and one digit
+        - Email must be valid format
+        - National ID must not already exist in the system
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+            examples:
+              validRegistration:
+                summary: Valid registration
+                value:
+                  nationalId: "A123456789"
+                  name: "王小明"
+                  email: "wangxiaoming@example.com"
+                  password: "SecurePass123"
+      responses:
+        '201':
+          description: User registered successfully, verification email sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationResponse'
+              example:
+                message: "Registration successful. Please check your email for verification code."
+                userId: 42
+        '400':
+          description: Validation error (invalid input)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidNationalId:
+                  summary: Invalid national ID format
+                  value:
+                    error: "Invalid national ID format"
+                    code: "INVALID_NATIONAL_ID"
+                invalidPassword:
+                  summary: Password doesn't meet requirements
+                  value:
+                    error: "Password must be 8-20 characters and contain uppercase, lowercase, and digit"
+                    code: "INVALID_PASSWORD"
+                duplicateNationalId:
+                  summary: National ID already registered
+                  value:
+                    error: "This national ID is already registered"
+                    code: "DUPLICATE_NATIONAL_ID"
+        '500':
+          description: Server error (database or email service failure)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Registration failed. Please try again later."
+                code: "INTERNAL_ERROR"
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login with national ID and password
+      description: |
+        Authenticates a user and returns a JWT token.
+        Works for both verified and unverified accounts.
+        Token includes user ID and verification status.
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              nationalId: "A123456789"
+              password: "SecurePass123"
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                user:
+                  id: 42
+                  nationalId: "A123456789"
+                  name: "王小明"
+                  email: "wangxiaoming@example.com"
+                  isVerified: false
+                  createdAt: "2025-10-17T10:30:00Z"
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Invalid credentials"
+                code: "INVALID_CREDENTIALS"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "National ID and password are required"
+                code: "VALIDATION_ERROR"
+
+  /verification/verify:
+    post:
+      tags:
+        - Verification
+      summary: Verify email with 6-digit code
+      description: |
+        Verifies user's email address using the 6-digit code sent during registration.
+        Code must be submitted within 5 minutes of generation.
+        Upon successful verification, user's account status is updated to verified.
+      operationId: verifyEmail
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+            example:
+              code: "123456"
+      responses:
+        '200':
+          description: Email verified successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationResponse'
+              example:
+                message: "Email verified successfully. Full functionality now enabled."
+                isVerified: true
+        '400':
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidCode:
+                  summary: Incorrect verification code
+                  value:
+                    error: "Invalid verification code"
+                    code: "INVALID_CODE"
+                expiredCode:
+                  summary: Code expired (> 5 minutes)
+                  value:
+                    error: "Verification code has expired. Please request a new one."
+                    code: "EXPIRED_CODE"
+        '401':
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Authentication required"
+                code: "UNAUTHORIZED"
+        '409':
+          description: Already verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Email already verified"
+                code: "ALREADY_VERIFIED"
+
+  /users/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get current user profile
+      description: |
+        Returns the profile information of the currently authenticated user.
+        Requires valid JWT token.
+      operationId: getCurrentUser
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+              example:
+                id: 42
+                nationalId: "A123456789"
+                name: "王小明"
+                email: "wangxiaoming@example.com"
+                isVerified: true
+                createdAt: "2025-10-17T10:30:00Z"
+        '401':
+          description: Not authenticated or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Invalid or expired token"
+                code: "UNAUTHORIZED"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from /auth/login endpoint
+
+  schemas:
+    RegistrationRequest:
+      type: object
+      required:
+        - nationalId
+        - name
+        - email
+        - password
+      properties:
+        nationalId:
+          type: string
+          pattern: '^[A-Z][12][0-9]{8}$'
+          description: Taiwan national ID (1 letter + 9 digits)
+          example: "A123456789"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: User's full name (supports Unicode)
+          example: "王小明"
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Email address for verification and communications
+          example: "wangxiaoming@example.com"
+        password:
+          type: string
+          minLength: 8
+          maxLength: 20
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$'
+          description: Password with at least one uppercase, one lowercase, and one digit
+          example: "SecurePass123"
+
+    RegistrationResponse:
+      type: object
+      required:
+        - message
+        - userId
+      properties:
+        message:
+          type: string
+          example: "Registration successful. Please check your email for verification code."
+        userId:
+          type: integer
+          description: Newly created user ID
+          example: 42
+
+    LoginRequest:
+      type: object
+      required:
+        - nationalId
+        - password
+      properties:
+        nationalId:
+          type: string
+          description: Taiwan national ID
+          example: "A123456789"
+        password:
+          type: string
+          description: User's password
+          example: "SecurePass123"
+
+    LoginResponse:
+      type: object
+      required:
+        - token
+        - user
+      properties:
+        token:
+          type: string
+          description: JWT token for authentication (valid for 24 hours)
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQyLCJpc1ZlcmlmaWVkIjpmYWxzZSwiaWF0IjoxNjk3NTQ0MDAwLCJleHAiOjE2OTc2MzA0MDB9..."
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    VerificationRequest:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          pattern: '^\d{6}$'
+          description: 6-digit verification code from email
+          example: "123456"
+
+    VerificationResponse:
+      type: object
+      required:
+        - message
+        - isVerified
+      properties:
+        message:
+          type: string
+          example: "Email verified successfully. Full functionality now enabled."
+        isVerified:
+          type: boolean
+          example: true
+
+    UserProfile:
+      type: object
+      required:
+        - id
+        - nationalId
+        - name
+        - email
+        - isVerified
+        - createdAt
+      properties:
+        id:
+          type: integer
+          description: User ID
+          example: 42
+        nationalId:
+          type: string
+          description: Taiwan national ID (sensitive data, handle carefully)
+          example: "A123456789"
+        name:
+          type: string
+          description: User's full name
+          example: "王小明"
+        email:
+          type: string
+          format: email
+          description: User's email address
+          example: "wangxiaoming@example.com"
+        isVerified:
+          type: boolean
+          description: Email verification status
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          description: Account creation timestamp (ISO 8601)
+          example: "2025-10-17T10:30:00Z"
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - code
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+          example: "Invalid verification code"
+        code:
+          type: string
+          description: Machine-readable error code
+          example: "INVALID_CODE"
+        details:
+          type: object
+          description: Optional additional error context
+          additionalProperties: true
+
+  responses:
+    UnauthorizedError:
+      description: Authentication required or token invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Authentication required"
+            code: "UNAUTHORIZED"
+
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Validation error"
+            code: "VALIDATION_ERROR"
+            details:
+              field: "email"
+              message: "Invalid email format"
+
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "An unexpected error occurred"
+            code: "INTERNAL_ERROR"

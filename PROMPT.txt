@@ -1,1 +1,2 @@
-這部分功能還不清楚，先設定為只能登入即可。
+/speckit.plan
+We are going to generate this using Node.js and Express, using SQL Server as the database. This project is mainly for backend REST API only. No frontend implementation is required.
