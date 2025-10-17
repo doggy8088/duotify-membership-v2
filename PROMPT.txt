@@ -1,2 +1,1 @@
-/speckit.plan
-We are going to generate this using Node.js and Express, using SQL Server as the database. This project is mainly for backend REST API only. No frontend implementation is required.
+/speckit.implement

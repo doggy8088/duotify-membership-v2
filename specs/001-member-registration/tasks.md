@@ -20,15 +20,15 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Initialize Node.js project with package.json and TypeScript configuration
-- [ ] T002 Install core dependencies: express, typescript, mssql, bcrypt, @sendgrid/mail, express-validator, jsonwebtoken, winston
-- [ ] T003 [P] Install dev dependencies: jest, supertest, @types packages, ts-node, nodemon
-- [ ] T004 [P] Configure TypeScript (tsconfig.json) with strict mode and ES2020 target
-- [ ] T005 [P] Configure Jest (jest.config.js) for TypeScript support
-- [ ] T006 [P] Setup ESLint and Prettier configuration files
-- [ ] T007 Create project directory structure: src/{config,models,repositories,services,routes,middleware,utils}, tests/{unit,integration,e2e}, database/migrations
-- [ ] T008 [P] Create .env.example file with required environment variables
-- [ ] T009 [P] Create .gitignore file for node_modules, .env, build artifacts
+- [X] T001 Initialize Node.js project with package.json and TypeScript configuration
+- [X] T002 Install core dependencies: express, typescript, mssql, bcrypt, @sendgrid/mail, express-validator, jsonwebtoken, winston
+- [X] T003 [P] Install dev dependencies: jest, supertest, @types packages, ts-node, nodemon
+- [X] T004 [P] Configure TypeScript (tsconfig.json) with strict mode and ES2020 target
+- [X] T005 [P] Configure Jest (jest.config.js) for TypeScript support
+- [X] T006 [P] Setup ESLint and Prettier configuration files
+- [X] T007 Create project directory structure: src/{config,models,repositories,services,routes,middleware,utils}, tests/{unit,integration,e2e}, database/migrations
+- [X] T008 [P] Create .env.example file with required environment variables
+- [X] T009 [P] Create .gitignore file for node_modules, .env, build artifacts
 
 ---
 
@@ -38,19 +38,19 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T010 Create database migration 001_create_users_table.sql in database/migrations/
-- [ ] T011 Create database migration 002_create_verification_codes_table.sql in database/migrations/
-- [ ] T012 [P] Implement database connection config in src/config/database.ts with connection pooling
-- [ ] T013 [P] Implement SendGrid email config in src/config/email.ts
-- [ ] T014 [P] Implement Express app configuration in src/config/app.ts with middleware setup
-- [ ] T015 Create User model types in src/models/User.ts (User, UserRegistrationInput, UserDTO, UserLoginInput)
-- [ ] T016 [P] Create VerificationCode model types in src/models/VerificationCode.ts
-- [ ] T017 Implement global error handler middleware in src/middleware/errorHandler.ts
-- [ ] T018 [P] Implement validation middleware in src/middleware/validation.ts using express-validator
-- [ ] T019 [P] Implement JWT authentication middleware in src/middleware/auth.ts
-- [ ] T020 Create custom error classes in src/utils/errors.ts (ValidationError, DuplicateError, NotFoundError)
-- [ ] T021 [P] Configure Winston logger in src/config/logger.ts with structured logging
-- [ ] T022 Create application entry point src/server.ts with Express setup and error handling
+- [X] T010 Create database migration 001_create_users_table.sql in database/migrations/
+- [X] T011 Create database migration 002_create_verification_codes_table.sql in database/migrations/
+- [X] T012 [P] Implement database connection config in src/config/database.ts with connection pooling
+- [X] T013 [P] Implement SendGrid email config in src/config/email.ts
+- [X] T014 [P] Implement Express app configuration in src/config/app.ts with middleware setup
+- [X] T015 Create User model types in src/models/User.ts (User, UserRegistrationInput, UserDTO, UserLoginInput)
+- [X] T016 [P] Create VerificationCode model types in src/models/VerificationCode.ts
+- [X] T017 Implement global error handler middleware in src/middleware/errorHandler.ts
+- [X] T018 [P] Implement validation middleware in src/middleware/validation.ts using express-validator
+- [X] T019 [P] Implement JWT authentication middleware in src/middleware/auth.ts
+- [X] T020 Create custom error classes in src/utils/errors.ts (ValidationError, DuplicateError, NotFoundError)
+- [X] T021 [P] Configure Winston logger in src/config/logger.ts with structured logging
+- [X] T022 Create application entry point src/server.ts with Express setup and error handling
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -64,24 +64,24 @@
 
 ### Implementation for User Story 1
 
-- [ ] T023 [P] [US1] Implement Taiwan national ID validator in src/utils/nationalIdValidator.ts with checksum validation
-- [ ] T024 [P] [US1] Implement password validator in src/utils/passwordValidator.ts (8-20 chars, mixed case, digit)
-- [ ] T025 [US1] Implement userRepository.createUser() in src/repositories/userRepository.ts with parameterized queries
-- [ ] T026 [US1] Implement userRepository.findByNationalId() in src/repositories/userRepository.ts
-- [ ] T027 [P] [US1] Implement userRepository.findById() in src/repositories/userRepository.ts
-- [ ] T028 [US1] Implement registrationService.registerUser() in src/services/registrationService.ts with validation and bcrypt hashing
-- [ ] T029 [US1] Implement emailService.sendVerificationCode() in src/services/emailService.ts using SendGrid SDK
-- [ ] T030 [US1] Implement verificationCodeRepository.createVerificationCode() in src/repositories/verificationCodeRepository.ts
-- [ ] T031 [US1] Create POST /api/auth/register endpoint in src/routes/authRoutes.ts with input validation
-- [ ] T032 [US1] Implement POST /api/auth/login endpoint in src/routes/authRoutes.ts with JWT token generation
-- [ ] T033 [US1] Add registration validation rules: national ID format, password complexity, email format
-- [ ] T034 [US1] Add error handling for duplicate national ID with specific error code DUPLICATE_NATIONAL_ID
-- [ ] T035 [US1] Add logging for registration events (success, validation failures, duplicates)
+- [X] T023 [P] [US1] Implement Taiwan national ID validator in src/utils/nationalIdValidator.ts with checksum validation
+- [X] T024 [P] [US1] Implement password validator in src/utils/passwordValidator.ts (8-20 chars, mixed case, digit)
+- [X] T025 [US1] Implement userRepository.createUser() in src/repositories/userRepository.ts with parameterized queries
+- [X] T026 [US1] Implement userRepository.findByNationalId() in src/repositories/userRepository.ts
+- [X] T027 [P] [US1] Implement userRepository.findById() in src/repositories/userRepository.ts
+- [X] T028 [US1] Implement registrationService.registerUser() in src/services/registrationService.ts with validation and bcrypt hashing
+- [X] T029 [US1] Implement emailService.sendVerificationCode() in src/services/emailService.ts using SendGrid SDK
+- [X] T030 [US1] Implement verificationCodeRepository.createVerificationCode() in src/repositories/verificationCodeRepository.ts
+- [X] T031 [US1] Create POST /api/auth/register endpoint in src/routes/authRoutes.ts with input validation
+- [X] T032 [US1] Implement POST /api/auth/login endpoint in src/routes/authRoutes.ts with JWT token generation
+- [X] T033 [US1] Add registration validation rules: national ID format, password complexity, email format
+- [X] T034 [US1] Add error handling for duplicate national ID with specific error code DUPLICATE_NATIONAL_ID
+- [X] T035 [US1] Add logging for registration events (success, validation failures, duplicates)
 
 ### Tests for User Story 1
 
-- [ ] T036 [P] [US1] Unit test for nationalIdValidator.ts covering valid/invalid formats and checksums in tests/unit/utils/nationalIdValidator.test.ts
-- [ ] T037 [P] [US1] Unit test for passwordValidator.ts covering all password rules in tests/unit/utils/passwordValidator.test.ts
+- [X] T036 [P] [US1] Unit test for nationalIdValidator.ts covering valid/invalid formats and checksums in tests/unit/utils/nationalIdValidator.test.ts
+- [X] T037 [P] [US1] Unit test for passwordValidator.ts covering all password rules in tests/unit/utils/passwordValidator.test.ts
 - [ ] T038 [P] [US1] Unit test for registrationService.registerUser() in tests/unit/services/registrationService.test.ts
 - [ ] T039 [US1] Integration test for database user creation in tests/integration/database/userRepository.test.ts
 - [ ] T040 [US1] E2E test for POST /api/auth/register endpoint (success case) in tests/e2e/registration.test.ts
@@ -101,16 +101,16 @@
 
 ### Implementation for User Story 2
 
-- [ ] T044 [US2] Implement 6-digit code generation using crypto.randomInt() in src/services/verificationService.ts
-- [ ] T045 [US2] Implement verificationCodeRepository.findValidCode() in src/repositories/verificationCodeRepository.ts with expiry check
-- [ ] T046 [P] [US2] Implement verificationCodeRepository.deleteCode() in src/repositories/verificationCodeRepository.ts
-- [ ] T047 [P] [US2] Implement verificationCodeRepository.deleteAllCodesForUser() in src/repositories/verificationCodeRepository.ts
-- [ ] T048 [US2] Implement verificationService.verifyCode() in src/services/verificationService.ts with expiry validation
-- [ ] T049 [US2] Implement userRepository.updateVerificationStatus() in src/repositories/userRepository.ts
-- [ ] T050 [US2] Create POST /api/verification/verify endpoint in src/routes/verificationRoutes.ts
-- [ ] T051 [US2] Integrate verification code sending into registration flow in registrationService.ts
-- [ ] T052 [US2] Add error handling for invalid/expired verification codes with specific error codes
-- [ ] T053 [US2] Add logging for verification events (sent, verified, expired, invalid attempts)
+- [X] T044 [US2] Implement 6-digit code generation using crypto.randomInt() in src/services/verificationService.ts
+- [X] T045 [US2] Implement verificationCodeRepository.findValidCode() in src/repositories/verificationCodeRepository.ts with expiry check
+- [X] T046 [P] [US2] Implement verificationCodeRepository.deleteCode() in src/repositories/verificationCodeRepository.ts
+- [X] T047 [P] [US2] Implement verificationCodeRepository.deleteAllCodesForUser() in src/repositories/verificationCodeRepository.ts
+- [X] T048 [US2] Implement verificationService.verifyCode() in src/services/verificationService.ts with expiry validation
+- [X] T049 [US2] Implement userRepository.updateVerificationStatus() in src/repositories/userRepository.ts
+- [X] T050 [US2] Create POST /api/verification/verify endpoint in src/routes/verificationRoutes.ts
+- [X] T051 [US2] Integrate verification code sending into registration flow in registrationService.ts
+- [X] T052 [US2] Add error handling for invalid/expired verification codes with specific error codes
+- [X] T053 [US2] Add logging for verification events (sent, verified, expired, invalid attempts)
 
 ### Tests for User Story 2
 
@@ -134,14 +134,14 @@
 
 ### Implementation for User Story 3
 
-- [ ] T061 [US3] Enhance JWT authentication middleware to check is_verified status in src/middleware/auth.ts
-- [ ] T062 [US3] Create requireVerified middleware in src/middleware/auth.ts to restrict unverified users
-- [ ] T063 [US3] Create GET /api/user/profile endpoint in src/routes/userRoutes.ts (requires authentication)
-- [ ] T064 [US3] Apply requireVerified middleware to protected endpoints (example: profile endpoint)
-- [ ] T065 [US3] Add user status indicator in login response (is_verified field in JWT payload)
-- [ ] T066 [US3] Add clear error messages for unverified users attempting restricted actions
-- [ ] T067 [US3] Update POST /api/verification/verify to work for authenticated users (not just post-registration)
-- [ ] T068 [US3] Add logging for restricted access attempts by unverified users
+- [X] T061 [US3] Enhance JWT authentication middleware to check is_verified status in src/middleware/auth.ts
+- [X] T062 [US3] Create requireVerified middleware in src/middleware/auth.ts to restrict unverified users
+- [X] T063 [US3] Create GET /api/user/profile endpoint in src/routes/userRoutes.ts (requires authentication)
+- [X] T064 [US3] Apply requireVerified middleware to protected endpoints (example: profile endpoint)
+- [X] T065 [US3] Add user status indicator in login response (is_verified field in JWT payload)
+- [X] T066 [US3] Add clear error messages for unverified users attempting restricted actions
+- [X] T067 [US3] Update POST /api/verification/verify to work for authenticated users (not just post-registration)
+- [X] T068 [US3] Add logging for restricted access attempts by unverified users
 
 ### Tests for User Story 3
 
@@ -159,14 +159,14 @@
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T074 [P] Create cleanup job for expired verification codes in src/utils/cleanupJob.ts
+- [X] T074 [P] Create cleanup job for expired verification codes in src/utils/cleanupJob.ts
 - [ ] T075 [P] Add API documentation comments to all endpoints
 - [ ] T076 [P] Add request logging middleware for all API calls
 - [ ] T077 Code review and refactoring pass for consistency
 - [ ] T078 Performance testing: Verify p95 response time < 500ms for all endpoints
 - [ ] T079 Load testing: Verify system handles 1000 registrations per hour
 - [ ] T080 Security audit: SQL injection prevention, password hashing verification
-- [ ] T081 [P] Create README.md with API usage examples
+- [X] T081 [P] Create README.md with API usage examples
 - [ ] T082 Verify all success criteria from spec.md are met
 - [ ] T083 Run full test suite and ensure 80%+ coverage
 - [ ] T084 Validate against quickstart.md setup guide
