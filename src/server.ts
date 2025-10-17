@@ -24,15 +24,20 @@ app.use(errorHandler);
 // Start server
 const startServer = async (): Promise<void> => {
   try {
-    // Test database connection
-    await getPool();
-    logger.info('Database connected successfully');
-
     // Start HTTP server
     app.listen(appConfig.port, () => {
       logger.info(`Server running on port ${appConfig.port}`);
       logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
     });
+
+    // Test database connection (non-blocking)
+    getPool()
+      .then(() => {
+        logger.info('Database connected successfully');
+      })
+      .catch((error) => {
+        logger.warn('Database connection failed', { error: (error as Error).message });
+      });
   } catch (error) {
     logger.error('Failed to start server', { error });
     process.exit(1);

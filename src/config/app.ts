@@ -19,7 +19,7 @@ export const createApp = (): Application => {
     if (_req.method === 'OPTIONS') {
       return res.sendStatus(200);
     }
-    next();
+    return next();
   });
 
   return app;
