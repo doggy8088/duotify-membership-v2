@@ -94,11 +94,11 @@
 - **FR-007**: 系統必須在註冊成功後立即發送包含 6 位數驗證碼的電子郵件到使用者提供的信箱
 - **FR-008**: 系統必須產生隨機的 6 位數數字驗證碼
 - **FR-009**: 系統必須設定驗證碼有效期限為 5 分鐘
-- **FR-010**: 系統必須提供驗證碼輸入介面讓使用者手動輸入 6 位數驗證碼
+- **FR-010**: 系統必須在註冊完成後立即導向至驗證頁面，提供驗證碼輸入介面讓使用者手動輸入 6 位數驗證碼
 - **FR-011**: 系統必須驗證使用者輸入的驗證碼是否正確且未過期
 - **FR-012**: 系統必須在驗證碼驗證成功後，將帳號狀態更新為已驗證
 - **FR-013**: 系統必須允許未完成 E-Mail 驗證的使用者使用帳號密碼登入
-- **FR-014**: 系統必須限制未驗證帳號存取特定功能
+- **FR-014**: 系統必須限制未驗證帳號僅能執行登入操作，所有其他平台功能皆不可存取
 - **FR-015**: 系統必須在註冊流程中禁止返回上一步的操作（單向流程）
 - **FR-016**: 系統必須在註冊完成後保持使用者於未登入狀態（不自動登入）
 - **FR-017**: 系統不得提供社群帳號註冊選項（例如：Google、Facebook 登入）
@@ -109,7 +109,7 @@
 ### Key Entities
 
 - **使用者帳號 (User Account)**: 代表一個註冊的使用者，包含身分證字號、姓名、電子郵件、密碼（加密儲存）、帳號建立時間、驗證狀態（已驗證/未驗證）
-- **驗證碼 (Verification Code)**: 代表一個用於 E-Mail 驗證的 6 位數代碼，包含驗證碼內容、所屬使用者帳號、建立時間、過期時間、使用狀態（未使用/已使用/已過期）
+- **驗證碼 (Verification Code)**: 代表一個用於 E-Mail 驗證的 6 位數代碼，包含驗證碼內容、所屬使用者帳號、建立時間、過期時間、使用狀態（未使用/已使用/已過期）。驗證碼在使用後或過期後將立即從資料庫中刪除。
 
 ## Success Criteria *(mandatory)*
 
@@ -124,12 +124,22 @@
 - **SC-007**: 驗證碼輸入錯誤時，100% 的情況下使用者會收到明確的錯誤訊息
 - **SC-008**: 系統能支援每小時至少 1000 個新使用者註冊而不影響效能
 
+## Clarifications
+
+### Session 2025-10-17
+
+- Q: Email Service Integration - The spec assumes email reliability but doesn't specify the email service provider or how failures are handled during registration. → A: Dedicated transactional email service (SendGrid)
+- Q: Verification Code Input Location - The spec states users must manually input the 6-digit verification code but doesn't clarify where this happens in the flow. → A: Immediately after registration on a dedicated verification page
+- Q: Password Hashing Algorithm - The spec mentions using industry-standard encryption algorithms like bcrypt or Argon2 for password storage but doesn't specify which one. → A: ASP.NET Core Identity default (PBKDF2-based PasswordHasher)
+- Q: Database Storage for Verification Codes - The spec defines a verification code entity but doesn't specify how expired or used codes should be stored long-term. → A: Hard delete immediately after use or expiration
+- Q: Restricted Functions for Unverified Accounts - The spec mentions that unverified accounts have restricted access to "certain functions" but doesn't define what those restrictions are. → A: 只能登入，所有其他功能皆受限
+
 ## Assumptions
 
 - 台灣身分證字號格式為 1 碼英文字母加 9 碼數字，系統將驗證此格式並應用檢查碼規則
-- 電子郵件服務具有足夠的可靠性，大部分驗證郵件能在 1 分鐘內送達
-- 受限功能的具體清單將在實作階段定義，但至少包含需要可信使用者身分的核心功能
-- 使用者的密碼將使用業界標準的加密演算法儲存（如 bcrypt 或 Argon2）
+- 電子郵件服務使用 SendGrid 作為交易型郵件服務，具有足夠的可靠性與監控能力，大部分驗證郵件能在 1 分鐘內送達
+- 受限功能定義：未驗證帳號僅能執行登入操作，登入後除了驗證碼輸入功能外，所有其他平台功能皆不可使用
+- 使用者的密碼將使用 ASP.NET Core Identity 預設的 PasswordHasher（基於 PBKDF2）進行雜湊處理與儲存
 - 驗證碼為純數字，不包含英文字母，以降低使用者輸入錯誤的機率
 - 系統預設使用者能正常接收電子郵件，暫不處理郵件無法送達的情況（此問題留待後續迭代處理）
 - 同一個電子郵件地址只能對應一個身分證字號，但多個身分證字號可使用不同的電子郵件地址
